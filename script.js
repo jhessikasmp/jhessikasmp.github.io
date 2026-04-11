@@ -66,6 +66,10 @@ const translations = {
     'project4_eyebrow': 'Project 4',
     'project4_title': 'Mobile‑First Landing',
     'project4_desc': 'Mobile‑first focus, strong CTA and short sections to keep conversions high.',
+
+    'project5_eyebrow': 'Project 5',
+    'project5_title': 'Affiliate Landing Page — Ton Card Machine',
+    'project5_desc': 'Affiliate page with model comparison, Ton plans and rates, real testimonials and direct WhatsApp CTA.',
     'project_cta': 'View project',
 
     'audience_eyebrow': '🎯 Who this is for',
@@ -155,4 +159,29 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
+
+  // Projects pagination
+  const grid = document.querySelector('.projects__grid');
+  const cards = grid ? Array.from(grid.querySelectorAll('.project-card')) : [];
+  const perPage = 4;
+  let currentPage = 0;
+  const totalPages = Math.ceil(cards.length / perPage);
+
+  const counter = document.getElementById('proj-counter');
+  const prevBtn = document.getElementById('proj-prev');
+  const nextBtn = document.getElementById('proj-next');
+
+  function renderPage() {
+    cards.forEach((card, i) => {
+      card.style.display = (i >= currentPage * perPage && i < (currentPage + 1) * perPage) ? '' : 'none';
+    });
+    if (counter) counter.textContent = (currentPage + 1) + ' / ' + totalPages;
+    if (prevBtn) prevBtn.disabled = currentPage === 0;
+    if (nextBtn) nextBtn.disabled = currentPage === totalPages - 1;
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', () => { if (currentPage > 0) { currentPage--; renderPage(); } });
+  if (nextBtn) nextBtn.addEventListener('click', () => { if (currentPage < totalPages - 1) { currentPage++; renderPage(); } });
+
+  if (cards.length > 0) renderPage();
 });

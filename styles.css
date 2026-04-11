@@ -525,6 +525,27 @@ body {
   gap: 8px;
 }
 
+.projects__arrow {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 8px;
+  line-height: 1;
+  transition: opacity 0.2s;
+}
+
+.projects__arrow:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.projects__arrow:not(:disabled):hover {
+  opacity: 0.65;
+}
+
 .projects__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1230,10 +1251,6 @@ body {
 
   .cta-block__title {
     font-size: 24px;
-  }
-
-  .projects__more {
-    display: none;
   }
 
   .hero__tags {
