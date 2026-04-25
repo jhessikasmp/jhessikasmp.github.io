@@ -16,6 +16,15 @@ const translations = {
     'hero_sublede': 'Professionals and small businesses who are tired of losing clients for not having a professional website — I fix that for you, without complication. <span class="text-emph">Fast, beautiful, mobile‑friendly websites</span> — built so your clients can find you, trust you and get in touch.',
     'hero_cta': 'Talk about your project',
 
+    'recent_projects_eyebrow': 'Recently added',
+    'recent_projects_title': 'New projects in the portfolio',
+    'recent_projects_lede': 'Take a look at the latest work that has just been added to the site.',
+    'recent_projects_badge': 'New',
+    'recent_project_6_meta': 'Project 6 • E-commerce',
+    'recent_project_6_title': 'Custom Moveis E-commerce',
+    'recent_project_5_meta': 'Project 5 • Landing Page',
+    'recent_project_5_title': 'Affiliate Landing Page - Ton Card Machine',
+
     'section_testimonials_title': 'Feedback from people who already trusted me',
 
     'section_about_eyebrow': 'About me',
@@ -70,6 +79,10 @@ const translations = {
     'project5_eyebrow': 'Project 5',
     'project5_title': 'Affiliate Landing Page — Ton Card Machine',
     'project5_desc': 'Affiliate page with model comparison, Ton plans and rates, real testimonials and direct WhatsApp CTA.',
+
+    'project6_eyebrow': 'Project 6',
+    'project6_title': 'Custom Moveis E-commerce',
+    'project6_desc': 'Furniture virtual store with visual catalog, intuitive navigation and focus on shopping experience.',
     'project_cta': 'View project',
 
     'audience_eyebrow': '🎯 Who this is for',
@@ -170,18 +183,72 @@ document.addEventListener('DOMContentLoaded', () => {
   const counter = document.getElementById('proj-counter');
   const prevBtn = document.getElementById('proj-prev');
   const nextBtn = document.getElementById('proj-next');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let hasInteractedWithProjects = false;
 
-  function renderPage() {
+  function renderPage(direction = 'next', animate = true) {
     cards.forEach((card, i) => {
       card.style.display = (i >= currentPage * perPage && i < (currentPage + 1) * perPage) ? '' : 'none';
     });
-    if (counter) counter.textContent = (currentPage + 1) + ' / ' + totalPages;
+
+    const visibleCards = cards.filter((_, i) => i >= currentPage * perPage && i < (currentPage + 1) * perPage);
+
+    if (animate && !prefersReducedMotion) {
+      visibleCards.forEach((card, index) => {
+        card.classList.remove('project-card--enter', 'project-card--from-right', 'project-card--from-left');
+        // Force reflow to restart animation on repeated pagination.
+        void card.offsetWidth;
+        card.style.setProperty('--project-enter-delay', (index * 55) + 'ms');
+        card.classList.add('project-card--enter');
+        card.classList.add(direction === 'prev' ? 'project-card--from-left' : 'project-card--from-right');
+      });
+    }
+
+    if (counter) {
+      counter.textContent = (currentPage + 1) + ' / ' + totalPages;
+      if (animate && !prefersReducedMotion) {
+        counter.classList.remove('projects__counter--pulse');
+        void counter.offsetWidth;
+        counter.classList.add('projects__counter--pulse');
+      }
+    }
     if (prevBtn) prevBtn.disabled = currentPage === 0;
     if (nextBtn) nextBtn.disabled = currentPage === totalPages - 1;
+
+    const isProjectsMobile = window.matchMedia('(max-width: 720px)').matches;
+
+    if (prevBtn) {
+      const showPrevHint = isProjectsMobile && currentPage > 0;
+      prevBtn.classList.toggle('projects__arrow--hint', showPrevHint && !prefersReducedMotion);
+    }
+
+    if (nextBtn) {
+      const showNextHint = isProjectsMobile
+        ? currentPage < totalPages - 1
+        : (!hasInteractedWithProjects && currentPage === 0 && totalPages > 1);
+      nextBtn.classList.toggle('projects__arrow--hint', showNextHint && !prefersReducedMotion);
+    }
   }
 
-  if (prevBtn) prevBtn.addEventListener('click', () => { if (currentPage > 0) { currentPage--; renderPage(); } });
-  if (nextBtn) nextBtn.addEventListener('click', () => { if (currentPage < totalPages - 1) { currentPage++; renderPage(); } });
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 0) {
+        hasInteractedWithProjects = true;
+        currentPage--;
+        renderPage('prev', true);
+      }
+    });
+  }
 
-  if (cards.length > 0) renderPage();
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      if (currentPage < totalPages - 1) {
+        hasInteractedWithProjects = true;
+        currentPage++;
+        renderPage('next', true);
+      }
+    });
+  }
+
+  if (cards.length > 0) renderPage('next', false);
 });
